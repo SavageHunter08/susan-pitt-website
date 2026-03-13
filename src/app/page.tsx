@@ -113,68 +113,137 @@ export default function HomePage() {
   return (
     <>
       {/* ========== HERO ========== */}
-      <section className="min-h-[calc(100vh-5rem)] flex items-center bg-bg-secondary overflow-hidden">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-16 lg:py-0 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-20 items-center">
-            {/* Left — Text */}
-            <div className="lg:col-span-3 space-y-8">
-              <HeroEntrance delay={100}>
-                <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-accent/70">
-                  Endocrine Surgeon &middot; Researcher &middot; Writer &middot; Advocate
-                </p>
-              </HeroEntrance>
-              <HeroEntrance delay={200}>
-                <h1 className="font-display text-hero font-bold tracking-display leading-[1.08] text-text-primary">
-                  Better decisions. Less unnecessary treatment. More equitable care.
-                </h1>
-              </HeroEntrance>
-              <HeroEntrance delay={350}>
-                <p className="font-body text-lg text-text-muted leading-body max-w-xl">
-                  I&apos;m Susan Pitt — an endocrine surgeon and health services researcher at the
-                  University of Michigan. I operate on thyroids, parathyroids, and adrenals. I study
-                  how fear and bias shape treatment decisions. I write about what it means to care for
-                  people during uncertain moments. And I work to make surgery more equitable for everyone.
-                </p>
-              </HeroEntrance>
-              <HeroEntrance delay={450}>
-                <p className="font-mono text-[12px] text-text-muted/80 tracking-wide">
-                  Associate Professor of Surgery &middot; Vice Chair for Faculty Development
-                </p>
-              </HeroEntrance>
-              <HeroEntrance delay={550}>
-                <div className="flex flex-wrap gap-4 pt-2">
-                  <Link
-                    href="/research"
-                    className="inline-flex items-center px-8 py-3.5 bg-accent text-white font-body font-semibold text-sm rounded-full hover:bg-accent-hover transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-accent/15"
-                  >
-                    See My Work
-                  </Link>
-                  <Link
-                    href="/writing"
-                    className="inline-flex items-center px-8 py-3.5 border-2 border-text-primary/20 bg-white/60 text-text-primary font-body font-semibold text-sm rounded-full hover:border-accent hover:text-accent hover:bg-accent/5 transition-all duration-300 shadow-sm"
-                  >
-                    Read Something I Wrote
-                  </Link>
-                </div>
-              </HeroEntrance>
-            </div>
+      <section data-hero-dark className="relative min-h-screen -mt-20 flex items-center overflow-hidden">
+        {/* ── Background image with Ken Burns zoom ── */}
+        <div className="absolute inset-0 lg:[transform:scaleX(-1)]">
+          <Image
+            src="/images/speaking-conference.jpg"
+            alt="Dr. Susan C. Pitt speaking at a medical conference"
+            fill
+            className="object-cover object-[center_20%] lg:object-[25%_20%] hero-cinematic-image"
+            priority
+            quality={90}
+            sizes="100vw"
+          />
+        </div>
 
-            {/* Right — Photo */}
-            <HeroEntrance delay={300} className="lg:col-span-2 relative hero-photo-entrance">
-              <div className="relative aspect-[3/4] rounded-3xl overflow-hidden shadow-[0_16px_48px_rgba(0,0,0,0.08)]">
-                <Image
-                  src="/images/speaking-mwsc.jpg"
-                  alt="Dr. Susan C. Pitt speaking at the MWSC 2024 conference"
-                  fill
-                  className="object-cover"
-                  priority
-                  quality={100}
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                />
+        {/* ── Gradient overlays ── */}
+
+        {/* Desktop — right-to-left scrim (transparent right → dark left for text) */}
+        <div
+          className="absolute inset-0 hidden lg:block"
+          style={{
+            background:
+              'linear-gradient(to left, transparent 0%, rgba(18,14,10,0.10) 25%, rgba(18,14,10,0.45) 42%, rgba(18,14,10,0.72) 55%, rgba(18,14,10,0.88) 68%, rgba(18,14,10,0.95) 100%)',
+          }}
+        />
+
+        {/* Desktop — bottom scrim for lower text area */}
+        <div
+          className="absolute inset-0 hidden lg:block"
+          style={{
+            background:
+              'linear-gradient(to top, rgba(18,14,10,0.40) 0%, rgba(18,14,10,0.20) 25%, transparent 45%)',
+          }}
+        />
+
+        {/* Mobile — full bottom-up scrim */}
+        <div
+          className="absolute inset-0 lg:hidden"
+          style={{
+            background:
+              'linear-gradient(to top, rgba(18,14,10,0.96) 0%, rgba(18,14,10,0.85) 35%, rgba(18,14,10,0.5) 65%, rgba(18,14,10,0.25) 100%)',
+          }}
+        />
+
+        {/* Top edge for nav contrast */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(18,14,10,0.30) 0%, transparent 15%)',
+          }}
+        />
+
+        {/* ── Film grain texture ── */}
+        <div
+          className="absolute inset-0 pointer-events-none z-[2]"
+          style={{
+            opacity: 0.04,
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E")`,
+            backgroundRepeat: 'repeat',
+            backgroundSize: '256px 256px',
+          }}
+        />
+
+        {/* ── Content — vertically centered, dynamic spacing ── */}
+        <div className="relative z-10 max-w-[1400px] lg:max-w-[clamp(1400px,85vw,1800px)] mx-auto px-6 lg:px-[clamp(3rem,3.5vw,5rem)] pt-28 lg:pt-0 w-full">
+          <div className="max-w-[560px] lg:max-w-[clamp(640px,44vw,860px)]">
+            {/* Eyebrow + Name */}
+            <HeroEntrance delay={300}>
+              <p className="font-mono text-[10px] lg:text-[clamp(10px,0.85vw,14px)] uppercase tracking-[0.3em] text-accent">
+                Endocrine Surgeon &middot; Researcher &middot; Writer &middot; Advocate
+              </p>
+            </HeroEntrance>
+
+            {/* Main heading — gap scales with viewport */}
+            <HeroEntrance delay={500}>
+              <h1
+                className="font-display text-hero font-bold tracking-display leading-[1.05] text-white"
+                style={{ marginTop: 'clamp(1.25rem, 3vh, 3.5rem)', textShadow: '0 2px 20px rgba(0,0,0,0.4), 0 1px 4px rgba(0,0,0,0.2)' }}
+              >
+                Better decisions. Less unnecessary treatment. More equitable care.
+              </h1>
+            </HeroEntrance>
+
+            {/* Body — gap scales with viewport */}
+            <HeroEntrance delay={650}>
+              <p
+                className="font-body text-[15px] lg:text-[clamp(15px,1.18vw,21px)] text-white/75 leading-[1.85] max-w-[540px] lg:max-w-[clamp(540px,37vw,720px)]"
+                style={{ marginTop: 'clamp(1.25rem, 3vh, 3.5rem)' }}
+              >
+                I&apos;m an endocrine surgeon, health services researcher, and writer at the
+                University of Michigan. My work bridges the operating room, the research lab,
+                and the written page — always with the patient at the center.
+              </p>
+            </HeroEntrance>
+
+            {/* Credentials */}
+            <HeroEntrance delay={750}>
+              <p
+                className="font-mono text-[10px] lg:text-[clamp(10px,0.78vw,13px)] text-accent tracking-wider uppercase"
+                style={{ marginTop: 'clamp(0.75rem, 2vh, 2rem)' }}
+              >
+                Associate Professor of Surgery &middot; Vice Chair for Faculty Development
+              </p>
+            </HeroEntrance>
+
+            {/* CTAs — frosted glass */}
+            <HeroEntrance delay={850}>
+              <div
+                className="flex flex-wrap gap-4 lg:gap-[clamp(1rem,1.2vw,1.5rem)]"
+                style={{ marginTop: 'clamp(1.5rem, 3.5vh, 3rem)' }}
+              >
+                <Link
+                  href="/research"
+                  className="group inline-flex items-center px-6 py-3 lg:px-[clamp(2rem,2vw,2.75rem)] lg:py-[clamp(0.875rem,0.9vw,1.125rem)] bg-accent border border-accent text-white font-body font-semibold text-[15px] lg:text-[clamp(14px,1.05vw,18px)] rounded-full transition-all duration-300 hover:bg-accent-hover hover:scale-105 hover:shadow-[0_0_16px_rgba(42,127,127,0.4)]"
+                >
+                  See My Work
+                  <svg className="ml-2.5 w-4 h-4 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                </Link>
+                <Link
+                  href="/writing"
+                  className="group inline-flex items-center px-6 py-3 lg:px-[clamp(2rem,2vw,2.75rem)] lg:py-[clamp(0.875rem,0.9vw,1.125rem)] bg-white/12 backdrop-blur-md border border-white/20 text-white font-body font-semibold text-[15px] lg:text-[clamp(14px,1.05vw,18px)] rounded-full transition-all duration-400 hover:bg-white/18 hover:border-white/30 hover:shadow-[0_0_30px_rgba(196,145,123,0.12)]"
+                >
+                  Read Something I Wrote
+                </Link>
               </div>
             </HeroEntrance>
           </div>
         </div>
+
+        {/* ── Bottom accent line ── */}
+        <div className="absolute bottom-0 left-0 right-0 h-[1px] z-10 bg-gradient-to-r from-transparent via-[#C4917B]/20 to-transparent" />
       </section>
 
       {/* ========== TOPIC PILLS ========== */}

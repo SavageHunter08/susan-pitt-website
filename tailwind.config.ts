@@ -24,7 +24,7 @@ const config: Config = {
         mono: ['var(--font-jetbrains)', 'monospace'],
       },
       fontSize: {
-        'hero': 'clamp(2.75rem, 5.5vw, 4.75rem)',
+        'hero': 'clamp(2.5rem, 3.8vw, 5rem)',
       },
       letterSpacing: {
         'display': '-0.03em',

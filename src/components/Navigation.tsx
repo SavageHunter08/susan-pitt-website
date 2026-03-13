@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
 /* Simple icon components for dropdown items */
 function IconUser() { return <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0" /></svg> }
@@ -53,7 +54,9 @@ const NAV_ITEMS: { label: string; href: string; dropdown?: { title: string; desc
 ]
 
 export default function Navigation() {
+  const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
+  const [darkHero, setDarkHero] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [mobileAccordion, setMobileAccordion] = useState<string | null>(null)
@@ -92,10 +95,13 @@ export default function Navigation() {
   }, [])
 
   useEffect(() => {
+    // Re-check on every route change so nav mode updates after client-side navigation
+    setDarkHero(!!document.querySelector('[data-hero-dark]'))
+    setScrolled(window.scrollY > 40)
     const onScroll = () => setScrolled(window.scrollY > 40)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [pathname])
 
   useEffect(() => {
     if (mobileOpen) {
@@ -124,7 +130,7 @@ export default function Navigation() {
     <>
       <nav
         ref={navRef}
-        className={`nav-fixed ${scrolled ? 'nav-compressed' : 'bg-bg-primary'}`}
+        className={`nav-fixed ${darkHero ? (scrolled ? 'nav-compressed' : 'nav-transparent') : 'nav-dark'}`}
       >
         <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
           <div className={`flex items-center justify-between transition-all duration-300 ${scrolled ? 'h-16' : 'h-20'}`}>
@@ -194,7 +200,7 @@ export default function Navigation() {
                 href="https://medicine.umich.edu/dept/surgery/susan-pitt-md"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-2 px-5 py-2 text-sm font-body font-medium text-accent border border-accent/30 rounded-full hover:bg-accent hover:text-white hover:border-accent transition-all duration-300"
+                className="um-btn ml-2 px-5 py-2 text-sm font-body font-medium bg-accent text-black border border-accent rounded-full hover:bg-accent-hover hover:scale-105 hover:shadow-[0_0_12px_rgba(42,127,127,0.4)] transition-all duration-300"
                 onMouseEnter={handleNavAreaLeave}
               >
                 U-M Profile
@@ -219,36 +225,37 @@ export default function Navigation() {
           item.dropdown ? (
             <div
               key={item.label}
-              className={`mega-dropdown absolute left-0 right-0 bg-white border-t border-border/30 shadow-[0_6px_24px_rgba(0,0,0,0.05)] ${
+              className={`mega-dropdown absolute left-0 right-0 bg-gradient-to-b from-white to-[#F9FAFA] border-t-2 border-accent shadow-[0_8px_32px_rgba(0,0,0,0.08)] ${
                 activeDropdown === item.label ? 'is-open' : ''
               }`}
               onMouseEnter={() => handleMouseEnter(item.label)}
               onMouseLeave={handleMouseLeave}
             >
-              <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-6">
-                <div className={`grid gap-2 ${item.dropdown.length <= 3 ? 'grid-cols-3' : 'grid-cols-4'}`}>
-                  {item.dropdown.map((sub) => {
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-10 py-7">
+                <div className={`grid gap-3 ${item.dropdown.length <= 3 ? 'grid-cols-3' : 'grid-cols-4'}`}>
+                  {item.dropdown.map((sub, idx) => {
                     const IconComponent = ICON_MAP[sub.icon]
                     return (
                       <Link
                         key={sub.title}
                         href={sub.href}
-                        className="group relative flex items-start gap-3.5 p-4 rounded-xl border border-transparent hover:border-border/40 hover:bg-bg-secondary/60 transition-all duration-250"
+                        className="dropdown-card group relative flex items-start gap-4 p-5 rounded-xl border-l-[3px] border-l-transparent hover:border-l-accent border border-transparent hover:border-border/30 hover:bg-white hover:shadow-[0_4px_16px_rgba(42,127,127,0.08)] transition-all duration-300"
+                        style={{ animationDelay: `${idx * 60}ms` }}
                         onClick={() => setActiveDropdown(null)}
                       >
                         {/* Icon */}
-                        <div className="shrink-0 w-9 h-9 rounded-lg bg-accent/[0.06] flex items-center justify-center text-accent/70 group-hover:bg-accent/[0.12] group-hover:text-accent transition-all duration-250 mt-0.5">
+                        <div className="shrink-0 w-11 h-11 rounded-xl bg-accent/[0.08] flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-all duration-300 mt-0.5">
                           <IconComponent />
                         </div>
                         {/* Text */}
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <h3 className="font-body text-[14px] font-semibold text-text-primary group-hover:text-accent transition-colors duration-200">
+                            <h3 className="font-body text-[15px] font-semibold text-text-primary group-hover:text-accent transition-colors duration-200">
                               {sub.title}
                             </h3>
-                            <svg className="w-3 h-3 text-accent/0 group-hover:text-accent/60 -translate-x-1 group-hover:translate-x-0 transition-all duration-250" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                            <svg className="w-3.5 h-3.5 text-accent/0 group-hover:text-accent -translate-x-2 group-hover:translate-x-0 transition-all duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
                           </div>
-                          <p className="text-[12.5px] text-text-muted/80 leading-relaxed mt-0.5">
+                          <p className="text-[13px] text-text-muted/80 leading-relaxed mt-1">
                             {sub.desc}
                           </p>
                         </div>
@@ -257,14 +264,16 @@ export default function Navigation() {
                   })}
                 </div>
                 {/* Footer — View all link */}
-                <div className="mt-3 pt-3 border-t border-border/20 flex justify-end">
+                <div className="mt-4 pt-4 border-t border-accent/10 flex justify-end">
                   <Link
                     href={item.href}
-                    className="group/all inline-flex items-center gap-1.5 text-[12px] font-mono uppercase tracking-wider text-text-muted hover:text-accent transition-colors duration-200"
+                    className="group/all inline-flex items-center gap-1.5 text-[12px] font-mono uppercase tracking-wider text-accent/70 hover:text-accent transition-colors duration-200"
                     onClick={() => setActiveDropdown(null)}
                   >
-                    View all {item.label.toLowerCase()}
-                    <svg className="w-3 h-3 group-hover/all:translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+                    <span className="relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-accent group-hover/all:after:w-full after:transition-all after:duration-300">
+                      View all {item.label.toLowerCase()}
+                    </span>
+                    <svg className="w-3 h-3 group-hover/all:translate-x-1 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
                   </Link>
                 </div>
               </div>
